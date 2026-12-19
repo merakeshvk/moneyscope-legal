@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>MoneyScope</title><style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;color:#1a1a1a;background:#fafafa;text-align:center}
+@media(prefers-color-scheme:dark){body{color:#eee;background:#141414}.sub{color:#aaa!important}}
+main{max-width:380px}.mark{width:64px;height:64px;border-radius:20px;margin:0 auto 20px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,#e53950,#9b1328)}
+h1{font-size:24px;letter-spacing:-.02em;margin:0 0 8px}.sub{color:#666;line-height:1.5;margin:0 0 28px}
+.btn{display:block;padding:16px;border-radius:16px;background:#c62838;color:#fff;font-weight:600;font-size:17px;text-decoration:none}
+.hint{font-size:14px;color:#888;margin-top:18px;line-height:1.5}[hidden]{display:none!important}
+</style></head><body><main>
+<div class="mark" id="mark">✓</div>
+<h1 id="title">Email confirmed</h1>
+<p class="sub" id="sub">You're all set. Open MoneyScope to continue.</p>
+<a class="btn" id="open" href="#">Open MoneyScope</a>
+<p class="hint" id="hint">Opened this on a computer? Go back to MoneyScope on your phone and sign in.</p>
+</main><script>
+(function(){
+  var raw=(location.hash||'').replace(/^#/,''), q=(location.search||'').replace(/^\?/,'');
+  var all=[raw,q].filter(Boolean).join('&'), p=new URLSearchParams(all);
+  history.replaceState(null,'',location.pathname); // keep tokens out of history
+  var $=function(i){return document.getElementById(i)};
+  var err=p.get('error_code')||p.get('error');
+  var type=p.get('type');
+  if(err){
+    $('mark').textContent='!';
+    $('title').textContent='This link has expired';
+    $('sub').textContent='Links work once and for a limited time. Open MoneyScope and ask for a new one.';
+  } else if(type==='recovery'){
+    $('title').textContent='Reset your password';
+    $('sub').textContent='Open MoneyScope to choose a new password.';
+    $('hint').textContent='Open this link on the phone where MoneyScope is installed.';
+  }
+  var android=/Android/i.test(navigator.userAgent);
+  // Android: an intent link opens the app even from in-app browsers. Tokens go in the query; the app moves them back.
+  var link= android
+    ? 'intent://auth/callback'+(all?'?'+all:'')+'#Intent;scheme=moneyscope;package=com.moneyscope.app;end'
+    : 'moneyscope://auth/callback'+(all?'#'+all:'');
+  $('open').href=link;
+  if(!android) $('open').hidden=!/iPhone|iPad/i.test(navigator.userAgent);
+  if(android && all) setTimeout(function(){location.href=link},300);
+})();
+</script></body></html>
